@@ -35,12 +35,20 @@ int nxin_src_of_key(int keycode);   // the source index of a keycode, -1 when it
 int nxin_map_parse(nxin_map *m, const char *spec, char *bad, size_t nbad);
 // One map over another (a controller's own over DM_PAD_MAP): own's entries win, base's stay for the rest; base NULL is the default mapping
 void nxin_map_over(nxin_map *out, const nxin_map *base, const nxin_map *own);
+// Toggle buttons (DM_PAD_TOGGLE, the launcher's Toggle buttons, per game): a Switch button in mask holds from one press to the next instead of while it is down. A latch
+// keeps what its source had down last time and what it holds; b is what is down now, the return what the game gets. A button already down when it joins the mask, or whose
+// hold was let go (on = 0), holds again from its next press
+typedef struct { uint64_t was, on; } nxin_latch;
+uint64_t nxin_toggle(nxin_latch *l, uint64_t mask, uint64_t b);
+// Parses a list of Switch button names ("ZL,ZR") into DM_BTN_* bits; the first name it could not read goes to bad ("" when all were read)
+uint64_t nxin_toggle_parse(const char *spec, char *bad, size_t nbad);
 typedef struct {
     const nxin_map *map;           // DM_PAD_MAP, or NULL: the default mapping
     uint64_t keys;                 // buttons held from key events
     float lx, ly, rx, ry;          // sticks as Android reports them (-1..1, y down)
     float hat_x, hat_y, lt, rt;    // D-pad hat (-1, 0, 1) and the triggers (0..1)
     int lt_on, rt_on;              // the triggers as ZL / ZR, with hysteresis
+    nxin_latch latch;              // the toggle buttons it holds (nxin_toggle)
 } nxin_pad;
 int nxin_pad_key(nxin_pad *p, int keycode, int down, int labelled);   // 1 when the key is a pad button or a mapped source (the launcher then consumes the event)
 uint64_t nxin_pad_button(const nxin_pad *p, int keycode, int labelled);   // the Switch button a key presses on this pad (its map first), 0 for none

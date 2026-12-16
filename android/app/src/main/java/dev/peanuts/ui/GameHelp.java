@@ -44,6 +44,7 @@ public final class GameHelp {
         // Controls
         m.put("Rumble", "Lets this game rumble the controller, or the phone when no controller is connected.");
         m.put("Button mapping", "Which button of your controller presses which Switch button, for this game. Default follows Settings.");
+        m.put("Toggle buttons", "Buttons that stay held from one press to the next, on a controller and on the screen: ZR keeps a bow drawn while you move and aim.");
         m.put("On-screen controller", "The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.");
         m.put("Motion sensitivity", "How far the phone's gyro turns the aim. From the next start.");
         m.put("amiibo", "Lets this game find your amiibo on Peanuts' own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.");

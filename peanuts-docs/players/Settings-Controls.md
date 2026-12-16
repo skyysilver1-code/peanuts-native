@@ -149,6 +149,12 @@ Each connected gamepad is a player of its own. The quick menu's **Controllers > 
 - **When to toggle:** when your controller's layout differs from the game's expectation.
 - **What to expect:** applies at the next start (the host reads it once). Settings has the default for every game; a game's own mapping wins.
 
+## Toggle buttons
+- **What it does:** the buttons you tick stay held from one press to the next: press once to hold, press again to let go. It works on a controller and on the on-screen controls, where a held button stays drawn as pressed.
+- **When to use:** when holding a button while you move and aim is awkward. In The Legend of Zelda: Breath of the Wild, tick **ZR** to keep the bow drawn (the second press shoots) and **ZL** to stay locked on.
+- **What to expect:** set for each game on its own, on the game page's **Controls** area or in the quick menu's **Controls** tab, where it applies at once. Opening a menu lets every held button go. With Button mapping, tick the Switch button, not the controller's.
+- **Default:** none.
+
 <!-- PEANUTS: the Xbox button label swap section is gone, the setting was removed (owner 2026-11-26) -->
 
 ## Motion sensitivity
@@ -157,4 +163,4 @@ Each connected gamepad is a player of its own. The quick menu's **Controllers > 
 
 ## Sources
 
-`MainActivity.java` (`buildSettings`), `GameSettings.java`, `TouchControls.java`, `StickFloat.java`, `TouchPage.java` and `TouchEditor.java` (the On-screen controller page and its editor), `dev/peanuts/touch/` (the layout, its defaults, the move-over, the editor and the page's settings), `PadPanel.java`, `PadMapUi.java`, `PadOrder.java`, `Prefs.java`, `android/README.md` (Controllers and players, In-game panel).
+`MainActivity.java` (`buildSettings`), `GameSettings.java`, `TouchControls.java`, `StickFloat.java`, `TouchPage.java` and `TouchEditor.java` (the On-screen controller page and its editor), `dev/peanuts/touch/` (the layout, its defaults, the move-over, the editor and the page's settings), `PadPanel.java`, `PadMapUi.java`, `PadToggleUi.java`, `PadOrder.java`, `Prefs.java`, `android/README.md` (Controllers and players, In-game panel).

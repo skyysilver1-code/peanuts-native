@@ -371,6 +371,33 @@ static void t_map(void) {
     for (int i = 0; i < NXIN_SRC_N; i++) CHECK(nxin_src_of_key(src_keys[i]) == i, "source %s", nxin_src_names[i]);
     for (int i = 0; i < 16; i++) { char spec[32]; snprintf(spec, sizeof spec, "BUTTON_A=%s", nxin_switch_names[i]); nxin_map_parse(&m, spec, bad, sizeof bad); CHECK(m.to[0] == 1ull << i, "%s", spec); }
 }
+// Toggle buttons: a press holds, its release does not let go, the next press does; sticks and other buttons go on as ever (a drawn bow while the player moves and aims)
+static void t_toggle(void) {
+    char bad[16]; uint64_t b; int32_t lx, ly, rx, ry;
+    CHECK(nxin_toggle_parse("ZL, ZR", bad, sizeof bad) == (DM_BTN_ZL | DM_BTN_ZR) && !*bad, "two names");
+    CHECK(nxin_toggle_parse("ZR,Q,PLUS", bad, sizeof bad) == (DM_BTN_ZR | DM_BTN_PLUS) && !strcmp(bad, "Q"), "an unknown name: %s", bad);
+    CHECK(nxin_toggle_parse("", bad, sizeof bad) == 0 && nxin_toggle_parse(NULL, NULL, 0) == 0, "none");
+    const uint64_t m = DM_BTN_ZR; nxin_pad p = {0};
+#define GOT (nxin_pad_out(&p, 0.1f, &b, &lx, &ly, &rx, &ry), nxin_toggle(&p.latch, m, b))
+    nxin_pad_key(&p, AK_BUTTON_R2, 1, 0); CHECK(GOT == DM_BTN_ZR, "the trigger's key holds ZR");
+    nxin_pad_axis(&p, AA_RTRIGGER, 1); CHECK(GOT == DM_BTN_ZR, "its axis after its key is the same press");
+    nxin_pad_key(&p, AK_BUTTON_R2, 0, 0); CHECK(GOT == DM_BTN_ZR, "the key up, the axis still down");
+    nxin_pad_axis(&p, AA_RTRIGGER, 0); CHECK(GOT == DM_BTN_ZR, "released: ZR stays");
+    nxin_pad_axis(&p, AA_X, 1); CHECK(GOT == DM_BTN_ZR && lx == DM_STICK_MAX, "the left stick moves, ZR stays");
+    nxin_pad_axis(&p, AA_Z, -1); CHECK(GOT == DM_BTN_ZR && rx == -DM_STICK_MAX, "the right stick aims, ZR stays");
+    nxin_pad_key(&p, AK_BUTTON_L1, 1, 0); CHECK(GOT == (DM_BTN_ZR | DM_BTN_L), "a button that is no toggle joins");
+    nxin_pad_key(&p, AK_BUTTON_L1, 0, 0); CHECK(GOT == DM_BTN_ZR, "and goes on its release");
+    nxin_pad_axis(&p, AA_RTRIGGER, 1); CHECK(GOT == 0, "the next press lets ZR go");
+    CHECK(GOT == 0, "held on: nothing"); nxin_pad_axis(&p, AA_RTRIGGER, 0); CHECK(GOT == 0, "and its release does nothing");
+    nxin_pad_axis(&p, AA_RTRIGGER, 1); CHECK(GOT == DM_BTN_ZR, "held again");
+    p.latch.on = 0; CHECK(GOT == 0, "let go by the menus while the trigger is down: no press");
+    nxin_pad_axis(&p, AA_RTRIGGER, 0); (void)GOT; nxin_pad_axis(&p, AA_RTRIGGER, 1); CHECK(GOT == DM_BTN_ZR, "its next press holds");
+#undef GOT
+    nxin_latch l = {0};
+    CHECK(nxin_toggle(&l, 0, DM_BTN_ZR) == DM_BTN_ZR && nxin_toggle(&l, 0, 0) == 0, "no toggle buttons: as it is");
+    (void)nxin_toggle(&l, 0, DM_BTN_ZR); CHECK(nxin_toggle(&l, m, DM_BTN_ZR) == 0, "down when it became a toggle button: no press");
+    (void)nxin_toggle(&l, m, 0); CHECK(nxin_toggle(&l, m, DM_BTN_ZR) == DM_BTN_ZR && nxin_toggle(&l, 0, 0) == 0 && l.on == 0, "no toggle button any more: let go");
+}
 static void t_fit(void) {
     int r[4];
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 100, 5000, 5000, r); CHECK(r[0] == 240 && r[1] == 0 && r[2] == 1920 && r[3] == 1080, "fit, centred: %d %d %d %d", r[0], r[1], r[2], r[3]);
@@ -386,7 +413,7 @@ static void t_fit(void) {
     vka_fit_rect(2400, 1080, 1920, 1080, 0, 0, 5000, 5000, r); CHECK(r[2] == 1920 && r[3] == 1080, "0 (unset) reads as 100");
 }
 int main(void) {
-    t_map(); t_map_over(); t_fit();
+    t_map(); t_map_over(); t_toggle(); t_fit();
     t_keys(); t_pad(); t_anti_dz(); t_sticks(); t_touch(); t_layout(); t_motion(); t_shake();   // PEANUTS(upstream-candidate)
     t_feel(); t_chord();
     if (fails) { printf("t_android_input: %d failures\n", fails); return 1; }

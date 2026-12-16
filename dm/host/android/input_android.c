@@ -26,6 +26,20 @@ static nxin_pad g_pad[DM_PLAYERS];
 static float g_dz = -1, g_adz_l = -1, g_adz_r = -1;   // PEANUTS(upstream-candidate)
 static nxin_touch g_touch; static int g_touch_init;
 static uint64_t g_shake_btn;
+static int g_env_ready;   // under g_mu: Native.start has set the game's environment (nxhost_input_env_changed)
+// Toggle buttons (nxin_toggle): the Switch buttons that hold from one press to the next, DM_PAD_TOGGLE's until the launcher says others (nxhost_input_toggle). Read once, and
+// only when the environment is the game's; a controller's hold is in its nxin_pad, so it goes and moves with it
+static int g_toggle = -1; static nxin_latch g_touch_latch;
+static uint64_t toggle_mask(void) {   // under g_mu
+    if (g_toggle < 0) {
+        if (!g_env_ready) return 0;
+        const char *e = getenv("DM_PAD_TOGGLE"); char bad[16];
+        g_toggle = (int)nxin_toggle_parse(e, bad, sizeof bad);
+        if (e && *e) LOG("input: DM_PAD_TOGGLE %s: %d button(s) hold from one press to the next", e, __builtin_popcount((unsigned)g_toggle));
+        if (*bad) LOG("[RED] input: DM_PAD_TOGGLE: \"%s\" is not a Switch button (names in peanuts-docs/reference/env_switches.tsv): left out", bad);
+    }
+    return (uint64_t)g_toggle;
+}
 static pad_motion_cal g_pm_cal[DM_PLAYERS];   // each controller's rest offset of the gyro (pad_motion.h), under g_mu
 static int g_pm_log[DM_PLAYERS];
 static int g_held;   // the text input box is up: pad and touch events are dropped (android_text_input)
@@ -83,12 +97,14 @@ static void publish_pad(int p) {   // under g_mu
         if (g_setup[i].sticks.range[s] > 0) k.range[s] = g_setup[i].sticks.range[s];
     }
     nxin_pad_out_sticks(&g_pad[p], &k, &b, &lx, &ly, &rx, &ry);
+    b = nxin_toggle(&g_pad[p].latch, toggle_mask(), b);
     dm_pad_set_player(p, b, lx, ly, rx, ry);
 }
 // PEANUTS(upstream-candidate) end
 static void publish_touch_pad(void) {   // under g_mu
     uint64_t b; int32_t lx, ly, rx, ry;
     nxin_touch_pad(&g_touch, &b, &lx, &ly, &rx, &ry);
+    b = nxin_toggle(&g_touch_latch, toggle_mask(), b);
     dm_input_set(b | g_shake_btn, lx, ly, rx, ry);
 }
 static void publish_fingers(void) {   // under g_mu
@@ -272,7 +288,7 @@ void nxhost_input_device_setup(int device, const char *map, float dz_left, float
 // DM_TOUCH_LOG=1 (acceptance diagnostics, as hle_touch.c): the layout's controls and each change of what they hold, up to 500 lines. Not read at all until Native.start has
 // set the game's environment (nxhost_input_env_changed): a touch before that (the controls exist during the GPU check) is not logged, and a getenv on the UI thread could
 // race the readiness thread's setenv. Then read once and kept
-static int g_env_ready, g_touch_log = -1;   // under g_mu
+static int g_touch_log = -1;   // under g_mu
 static int touch_log(void) { if (!g_env_ready) return 0; if (g_touch_log < 0) g_touch_log = getenv("DM_TOUCH_LOG") != NULL; return g_touch_log; }
 static int g_feel_said, g_layout_said;   // under g_mu: logged since the last change
 void nxhost_input_env_changed(void) { pthread_mutex_lock(&g_mu); g_env_ready = 1; g_touch_log = -1; g_layout_said = 0; pthread_mutex_unlock(&g_mu); }
@@ -325,7 +341,16 @@ void nxhost_touch_layout(float vw, float vh, float px, float py, float pw, float
 }
 static void touch_release_all(void) {   // under g_mu
     if (!g_touch_init) return;
+    g_touch_latch = (nxin_latch){0};
     nxin_touch_event(&g_touch, AM_CANCEL, 0, 0, 0); publish_touch_pad(); publish_fingers();
+}
+void nxhost_input_toggle(int mask) {
+    pthread_mutex_lock(&g_mu);
+    if (mask >= 0) g_toggle = mask & 0xffff;
+    for (int p = 0; p < DM_PLAYERS; p++) if (pad_slot_mask(&g_slots) >> p & 1) { g_pad[p].latch.on = 0; publish_pad(p); }
+    if (g_touch_init) { g_touch_latch.on = 0; publish_touch_pad(); }
+    pthread_mutex_unlock(&g_mu);
+    if (mask >= 0) LOG("input: toggle buttons: %#x", mask & 0xffff);
 }
 void nxhost_touch_controls_enable(bool on) {
     pthread_mutex_lock(&g_mu); touch_once();
@@ -351,7 +376,8 @@ int nxhost_touch_controls(nxhost_touch_control *out, int max) {
 }
 void nxhost_touch_controls_state(uint64_t *pressed, int max, float stick[4]) {
     pthread_mutex_lock(&g_mu); touch_once();
-    for (int i = 0; pressed && i < max && i < g_touch.n; i++) pressed[i] = g_touch.pressed[i];
+    uint64_t mask = toggle_mask();   // a toggle button is drawn pressed while it holds, not while the finger is on it
+    for (int i = 0; pressed && i < max && i < g_touch.n; i++) pressed[i] = (g_touch.pressed[i] & ~mask) | (g_touch.c[i].buttons & g_touch_latch.on);
     if (stick) { stick[0] = g_touch.sx[0]; stick[1] = g_touch.sy[0]; stick[2] = g_touch.sx[1]; stick[3] = g_touch.sy[1]; }
     pthread_mutex_unlock(&g_mu);
 }

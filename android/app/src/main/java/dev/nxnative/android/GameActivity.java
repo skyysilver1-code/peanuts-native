@@ -790,6 +790,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.ramSaver(this, id)) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
         String padMap = Prefs.padMap(this, id);   // Button mapping (Game settings, Settings): wins over the label swap's A/B for the buttons it names
         if (!padMap.isEmpty()) env.add("DM_PAD_MAP=" + padMap);
+        String padToggle = Prefs.padToggle(this, id);   // Game settings › Controls › Toggle buttons (the quick menu changes them live)
+        if (!padToggle.isEmpty()) env.add("DM_PAD_TOGGLE=" + padToggle);
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
         if (Prefs.stretch(this, id)) env.add("DM_VK_STRETCH=1");   // Game settings › Display › Stretch to screen (or the in-game panel's Picture rows)
         String aspect = Prefs.aspect(this, id), variant = aspect == null || Profile.of(id) == null ? null : Profile.of(id).aspectVariant(aspect);
@@ -1865,6 +1867,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         gameKeys.clear();
         for (Map.Entry<Integer, int[]> d : deviceAxes.entrySet())
             if (order != null && order.plays(d.getKey()) && d.getValue().length > 0) Native.axes(d.getKey(), d.getValue(), new float[d.getValue().length]);
+        Native.padToggle(-1);   // and what the toggle buttons hold
     }
 
     /** The in-game panel's Pause */

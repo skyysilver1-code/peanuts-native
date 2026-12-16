@@ -93,6 +93,10 @@ final class Prefs {
     /** null: back to Default (follows Settings) */
     static void padMap(Context c, String titleId, String spec) { put(c, gameKey("pad_map", titleId), spec); }
 
+    /** Toggle buttons (PadToggle, DM_PAD_TOGGLE), per game only: the Switch buttons that hold from one press to the next, "" for none */
+    static String padToggle(Context c, String titleId) { return of(c).getString(gameKey("pad_toggle", titleId), ""); }
+    static void padToggle(Context c, String titleId, String spec) { put(c, gameKey("pad_toggle", titleId), spec == null || spec.isEmpty() ? null : spec); }
+
     /** Game settings › Display (per game): false = Fit (keep aspect, letterboxed; the default), true = Stretch to screen (DM_VK_STRETCH=1: the picture fills the display) */
     /**
      * Settings › Screen rotation, by its place in ROTATION_NAMES. Landscape (the default) locks a phone's game window to landscape and follows the sensor between both

@@ -64,6 +64,25 @@ void nxin_map_over(nxin_map *out, const nxin_map *base, const nxin_map *own) {
     for (int i = 0; own && i < NXIN_SRC_N; i++) if (own->set & (1u << i)) { m.to[i] = own->to[i]; m.set |= 1u << i; }
     *out = m;
 }
+uint64_t nxin_toggle(nxin_latch *l, uint64_t mask, uint64_t b) {
+    uint64_t press = b & ~l->was & mask;
+    l->was = b; l->on = (l->on ^ press) & mask;
+    return (b & ~mask) | l->on;
+}
+uint64_t nxin_toggle_parse(const char *spec, char *bad, size_t nbad) {
+    uint64_t mask = 0;
+    if (bad && nbad) *bad = 0;
+    for (const char *s = spec ? spec : ""; *s;) {
+        while (*s == ',' || *s == ' ') s++;
+        if (!*s) break;
+        const char *e = s; while (*e && *e != ',' && *e != ' ') e++;
+        int to = -1; for (int i = 0; i < 16; i++) if (name_is(s, (size_t)(e - s), nxin_switch_names[i])) to = i;
+        if (to >= 0) mask |= 1ull << to;
+        else if (bad && nbad && !*bad) { size_t n = (size_t)(e - s) < nbad - 1 ? (size_t)(e - s) : nbad - 1; memcpy(bad, s, n); bad[n] = 0; }
+        s = e;
+    }
+    return mask;
+}
 static uint64_t mapped(const nxin_map *m, int src, uint64_t def) { return m && src >= 0 && (m->set & (1u << src)) ? m->to[src] : def; }
 uint64_t nxin_pad_button(const nxin_pad *p, int k, int labelled) { return mapped(p->map, nxin_src_of_key(k), nxin_key_button(k, labelled)); }
 int nxin_pad_key(nxin_pad *p, int k, int down, int labelled) {

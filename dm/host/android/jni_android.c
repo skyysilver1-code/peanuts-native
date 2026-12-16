@@ -39,6 +39,7 @@ static jboolean j_axes(JNIEnv *env, jclass c, jint dev, jintArray axes, jfloatAr
     return nxhost_input_axes(dev, (const int *)a, v, n);
 }
 static void j_deadzone(JNIEnv *env, jclass c, jfloat dz) { (void)env; (void)c; nxhost_input_deadzone(dz); }
+static void j_pad_toggle(JNIEnv *env, jclass c, jint mask) { (void)env; (void)c; nxhost_input_toggle(mask); }
 static void j_touch(JNIEnv *env, jclass c, jint action, jint id, jfloat x, jfloat y) { (void)env; (void)c; nxhost_input_touch(action, id, x, y); }
 static void j_touch2(JNIEnv *env, jclass c, jint action, jint id, jfloat x, jfloat y, jfloat size) { (void)env; (void)c; nxhost_input_touch2(action, id, x, y, size); }
 static void j_touch_tune(JNIEnv *env, jclass c, jint pair, jint diagonal, jboolean slide, jint method, jint contact) { (void)env; (void)c; nxhost_touch_tune(pair, diagonal, slide, method, contact); }
@@ -110,6 +111,7 @@ static const JNINativeMethod k_methods[] = {
     {"key", "(IIZ)Z", (void *)j_key},
     {"axes", "(I[I[F)Z", (void *)j_axes},
     {"deadzone", "(F)V", (void *)j_deadzone},
+    {"padToggle", "(I)V", (void *)j_pad_toggle},
     {"touch", "(IIFF)V", (void *)j_touch},
     {"touch2", "(IIFFF)V", (void *)j_touch2},
     {"touchTune", "(IIZII)V", (void *)j_touch_tune},

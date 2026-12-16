@@ -42,6 +42,7 @@ void nxhost_prewarm_skip(void);
 #pragma weak nxhost_input_device_removed
 #pragma weak nxhost_input_key
 #pragma weak nxhost_input_axes
+#pragma weak nxhost_input_toggle
 #pragma weak nxhost_input_motion
 #pragma weak nxhost_input_touch
 #pragma weak nxhost_input_touch2
@@ -466,6 +467,10 @@ JNIEXPORT jboolean JNICALL Java_dev_nxnative_android_Native_axes(JNIEnv *env, jc
     jint a[64]; jfloat v[64];
     (*env)->GetIntArrayRegion(env, axes, 0, n, a); (*env)->GetFloatArrayRegion(env, values, 0, n, v);
     return nxhost_input_axes(device, (const int *)a, v, n);
+}
+// Toggle buttons (input_android.h); an older host has none
+JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_padToggle(JNIEnv *env, jclass cls, jint mask) {
+    (void)env; (void)cls; if (nxhost_input_toggle) nxhost_input_toggle(mask);
 }
 JNIEXPORT void JNICALL Java_dev_nxnative_android_Native_touch(JNIEnv *env, jclass cls, jint action, jint pointer, jfloat x, jfloat y) {
     (void)env; (void)cls; if (nxhost_input_touch) nxhost_input_touch(action, pointer, x, y);

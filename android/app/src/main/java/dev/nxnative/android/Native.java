@@ -53,6 +53,9 @@ final class Native {
     /** One controller's own setup (the Controllers page): its button map (as DM_PAD_MAP, "" for the default), each stick's dead zone (< 0: the default) and range (<= 0: 1); at once */
     static native void deviceSetup(int device, String map, float deadzoneLeft, float deadzoneRight, float rangeLeft, float rangeRight);
 
+    /** Toggle buttons (PadToggle): the Switch buttons (bits) that hold from one press to the next, at once; what they hold is let go, and -1 does only that */
+    static native void padToggle(int mask);
+
     /** A gamepad / D-pad key; true when it is a pad button (the event is consumed). */
     static native boolean key(int device, int keyCode, boolean down);
 

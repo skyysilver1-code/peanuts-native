@@ -50,6 +50,12 @@ jobs:
           "$M" "ndk;$NDK" "cmake;3.22.1" "platforms;android-36" "build-tools;36.0.0" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
           df -h /
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/app/build.gradle', 'android/app/gradle/wrapper/gradle-wrapper.properties') }}
       - name: On-device packer stage
         run: zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/work" all
       - name: Tests of the change
@@ -75,7 +81,12 @@ jobs:
           NX_SIGN_PASS=$(openssl rand -hex 16); export NX_SIGN_PASS; echo "::add-mask::$NX_SIGN_PASS"
           keytool -genkeypair -keystore "$NX_SIGN_STORE" -alias run -keyalg RSA -keysize 3072 -validity 30 -storepass "$NX_SIGN_PASS" -keypass "$NX_SIGN_PASS" -dname CN=run
           cd android/app
-          sh ./gradlew apk -Dorg.gradle.jvmargs=-Xmx5g -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutstoggle "-PnxLabel=Peanuts Toggle" "-PnxVersion=$VERSION" "-PnxPackStage=$RUNNER_TEMP/work/stage"
+          # Maven Central answers 429 to a busy runner: fetching the libraries is tried again, and what came stays in Gradle's cache. A real build error is not
+          for n in 1 2 3 4 5 6; do
+            if sh ./gradlew apk -Dorg.gradle.jvmargs=-Xmx5g -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutstoggle "-PnxLabel=Peanuts Toggle" "-PnxVersion=$VERSION" "-PnxPackStage=$RUNNER_TEMP/work/stage" 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then break; fi
+            if [ "$n" = 6 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/gradle.log"; then exit 1; fi
+            echo "Maven Central is busy: attempt $n, waiting"; sleep $((n * 60))
+          done
           ls -la out
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging out/*.apk | grep -E "^package|application-label:"
       - uses: actions/upload-artifact@v4

@@ -84,3 +84,29 @@ jobs:
           path: android/app/out/*.apk
           compression-level: 0
           retention-days: 14
+
+  # The APK as a draft release, seen by the owner only: its file is replaced by the one signed with the fork's key before it is published. A published one is left alone
+  draft:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: toggle-v1.0.0
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: peanuts-toggle-apk
+          path: apk
+      - name: Draft release
+        run: |
+          mv apk/*.apk unsigned-for-release.apk
+          state=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          case "$state" in
+            none) gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" --title "Peanuts Toggle $VERSION" --notes "Not signed yet" unsigned-for-release.apk ;;
+            true) gh release upload "$TAG" unsigned-for-release.apk --clobber; gh release edit "$TAG" --target "$GITHUB_SHA" ;;
+            *) echo "$TAG is published: left as it is" ;;
+          esac

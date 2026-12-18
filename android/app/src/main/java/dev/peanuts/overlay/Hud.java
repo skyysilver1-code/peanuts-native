@@ -162,8 +162,8 @@ public final class Hud {
             if (!Float.isNaN(w)) rows.add(row(1, "Power", (charging ? "+" : "") + fmt("%.1f W", w), IconSpan.POWER, 0));
         }
         if (has.test("battery") && batLevel >= 0) {
-            int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature shows only when it is the problem, as in the pill
-            rows.add(row(1, "Battery", (lv > 0 && !Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
+            int lv = FrameStats.batteryLevel(batTemp);   // the battery's own temperature, always where it reads (yellow above 42 °C, red above 45), as in the pill
+            rows.add(row(1, "Battery", (!Float.isNaN(batTemp) ? fmt("%.0f° ", batTemp) : "") + batLevel + "%", IconSpan.BATTERY, lv));
         }
         if (has.test("memory")) {
             // Game: the app's own resident memory; RAM: the phone's used / total (" low" when it runs short)
@@ -442,7 +442,7 @@ public final class Hud {
             if (has.test("battery") || lv > 0) {
                 icon(d, IconSpan.BATTERY, lv);
                 float w = has.test("power") ? power(c, charging) : Float.NaN;
-                put(d, (lv > 0 && !Float.isNaN(batTemp) ? String.format(Locale.ROOT, "%.0f° ", batTemp) : "") + batLevel + "%" + FrameStats.powerText(w, charging), secondary(lv), SECONDARY_SIZE, false);
+                put(d, (!Float.isNaN(batTemp) ? String.format(Locale.ROOT, "%.0f° ", batTemp) : "") + batLevel + "%" + FrameStats.powerText(w, charging), secondary(lv), SECONDARY_SIZE, false);
             }
         }
         if (memTotal > 0) {

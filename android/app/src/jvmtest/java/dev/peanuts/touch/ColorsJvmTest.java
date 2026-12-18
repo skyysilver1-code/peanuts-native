@@ -76,7 +76,7 @@ public final class ColorsJvmTest {
         refused(ok.replace("\"#336699\"", "\"blue\""), "a base that is not a colour");
         refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"colors\": {\"nose\": \"#FFFFFF\"}}}", "a colour for a control it does not have");
         refused("{\"format\": \"peanuts-controls\", \"version\": 1, \"look\": {\"colors\": {\"a\": \"#FFF\"}}}", "a colour cut short");
-        refused(ok.replace("\"opacity\": 0.7", "\"opacity\": 3"), "an opacity outside 10 to 100 %");
+        refused(ok.replace("\"opacity\": 0.7", "\"opacity\": 3"), "an opacity outside 0 to 100 %");
         refused(ok.replace("\"version\": 1", "\"version\": 2"), "a newer version");
         refused(ok.replace("peanuts-controls", "something-else"), "another format");
         refused(ok.substring(0, ok.length() / 2), "a cut file");

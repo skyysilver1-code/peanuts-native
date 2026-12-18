@@ -220,7 +220,7 @@ public final class ControlsDoc {
             if (!COLOR.matcher(c).matches()) throw damaged("a colour is not a colour (" + c + ")");
             l.colors.put(id, c);
         }
-        if (m.containsKey("opacity")) l.opacity = range(m.get("opacity"), 0.1f, 1f, "the opacity is outside 10 to 100 %");
+        if (m.containsKey("opacity")) l.opacity = range(m.get("opacity"), 0f, 1f, "the opacity is outside 0 to 100 %");
         if (m.containsKey("size")) l.size = range(m.get("size"), 0.6f, 1.5f, "the overall size is outside 60 to 150 %");
         unknown(m, LOOK_FIELDS, l.extra);
         return l;

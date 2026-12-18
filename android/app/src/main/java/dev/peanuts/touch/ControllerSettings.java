@@ -10,7 +10,7 @@ import java.util.List;
 public final class ControllerSettings {
     private ControllerSettings() {}
 
-    /** Opacity (pref "opacity", 0.1 to 1) and the overall size ("scale", 0.6 to 1.5); a value a player stored stays */
+    /** Opacity (pref "opacity", 0 to 1; 0 draws nothing, the controls still work) and the overall size ("scale", 0.6 to 1.5); a value a player stored stays */
     public static final float OPACITY = 0.7f, SIZE = 1f;
     /** Fit to screen ("fit"), Snap to grid ("grid"), Vibrate on press ("haptics") and the show / hide button ("button") */
     public static final boolean FIT = true, GRID = true, HAPTICS = true, BUTTON = true;

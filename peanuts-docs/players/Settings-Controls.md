@@ -27,7 +27,7 @@ How you play: the on-screen controls, a controller, rumble, button mapping and m
   - **Show / hide button** (a switch): the small button at the top centre that hides the on-screen controls. Default on. A long press on it opens the quick menu.
 - **Look**
   - **Size**: 60 to 150 %, default 100 %.
-  - **Opacity**: 10 to 100 %, default 70 %. An opacity you set before stays. It makes the buttons see-through; their labels and arrows stay clear down to 40 %.
+  - **Opacity**: 0 to 100 %, default 70 %. An opacity you set before stays. It makes the buttons see-through; their labels and arrows stay clear down to 40 %. At 0 % nothing is drawn but the controls still work where they are; the layout editor still shows them at 10 %.
   - **Fit to screen** (a switch): shrinks the controls on a short screen. Default on.
   - **Colors**: the colours of the controls, for every game (below).
   - **Skin**: pictures that restyle the controls, for all games, or on a game's page for that game (below).

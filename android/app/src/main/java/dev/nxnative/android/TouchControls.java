@@ -1265,6 +1265,9 @@ final class TouchControls extends View {
         drawControls(c);
     }
 
+    /** The least opacity the layout editor draws a control at: with the overall opacity lower (down to 0 %, invisible over the game) it would be lost while placing it */
+    private static final float EDIT_MIN_OPACITY = 0.1f;
+
     /** Each control in the look of ControlsPainter, with its colour from the layout's look (Colors; the app theme's colour for App theme) */
     private void drawControls(Canvas c) {
         painter.opacity = opacity;
@@ -1275,6 +1278,7 @@ final class TouchControls extends View {
             ControlsDoc.Control ct = list.get(src[i]);
             int rgb = ct.color != null ? Colors.rgb(ct.color) : Colors.fill(doc.look, ct.id, accent);   // its own look over the layout's
             painter.opacity = Float.isNaN(ct.opacity) ? opacity : ct.opacity;
+            if (editing) painter.opacity = Math.max(EDIT_MIN_OPACITY, painter.opacity);   // with the overall opacity under it, still seen in the editor
             if (kind[i] == STICK) {
                 int s = stick[i];
                 boolean fl = floatId[s] >= 0;   // Floating and Hidden: drawn where the thumb came down from the touch-down on, also while its input waits
@@ -1422,17 +1426,17 @@ final class TouchControls extends View {
         TextView ol = new TextView(ctx), sl = new TextView(ctx);
         SeekBar os = new SeekBar(ctx), ss = new SeekBar(ctx);
         CheckBox lb = new CheckBox(ctx);
-        os.setMax(90); os.setProgress(Math.round(opacity * 100) - 10);   // 10..100 %
+        os.setMax(100); os.setProgress(Math.round(opacity * 100));   // 0..100 %: at 0 nothing is drawn, the controls still work
         ss.setMax(90); ss.setProgress(Math.round(scale * 100) - 60);     // 60..150 %
         os.setKeyProgressIncrement(5); ss.setKeyProgressIncrement(5);   // the D-pad's left / right: 5 % a press
         lb.setText("Show the log over the game"); lb.setChecked(showLog(ctx));
-        Runnable labels = () -> { ol.setText("Opacity " + (os.getProgress() + 10) + " %"); sl.setText("Size " + (ss.getProgress() + 60) + " %"); };
+        Runnable labels = () -> { ol.setText("Opacity " + os.getProgress() + " %"); sl.setText("Size " + (ss.getProgress() + 60) + " %"); };
         labels.run();
         SeekBar.OnSeekBarChangeListener live = new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar b, int v, boolean user) {
                 labels.run();
                 boolean opacityMoved = b == os, sizeMoved = b == ss;   // the slider the finger is on; the other value may have been changed on the page meanwhile
-                if (opacityMoved) opacity = (os.getProgress() + 10) / 100f;
+                if (opacityMoved) opacity = os.getProgress() / 100f;
                 if (sizeMoved) { scale = (ss.getProgress() + 60) / 100f; layout(getWidth(), getHeight()); }
                 invalidate();
                 save(opacityMoved, sizeMoved);

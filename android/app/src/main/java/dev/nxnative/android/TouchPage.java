@@ -151,7 +151,7 @@ public final class TouchPage extends Activity {
 
         LinearLayout look = card(content, "Look");
         look.addView(slider("scale", "Size", "scale", ControllerSettings.SIZE, 60, 150));
-        look.addView(slider("layers", "Opacity", "opacity", ControllerSettings.OPACITY, 10, 100));
+        look.addView(slider("layers", "Opacity", "opacity", ControllerSettings.OPACITY, 0, 100));
         look.addView(toggle("aspect", "Fit to screen", "Shrinks the controls on a short screen", "fit", ControllerSettings.FIT).view);
         if (titleId == null) {   // the spacing and the colours are for every game
             look.addView(row("aim", "Spacing and offset", "Landscape and portrait", v -> spacing()).chevron(this).view);

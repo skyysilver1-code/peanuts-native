@@ -241,6 +241,20 @@ class Wiring(unittest.TestCase):
         self.assertIn('skinRow = row("picture", "Skin", null, v -> TouchSkins.open(this, titleId, name))', (android / 'TouchPage.java').read_text(encoding='utf-8'))
         self.assertIn('android:name=".TouchSkins"', (ROOT / 'android/app/src/main/AndroidManifest.xml').read_text(encoding='utf-8'))
 
+    def test_built_in_skin(self):
+        import json, re, zipfile
+        skins = (VIEW.parent / 'Skins.java').read_text(encoding='utf-8')
+        slots = {'a', 'b', 'x', 'y', 'l', 'r', 'zl', 'zr', 'minus', 'plus', 'l3', 'r3', 'home', 'capture', 'button', 'shoulder'}
+        names = re.findall(r'"([^"]+)"', re.search(r'BUILT_IN = \{([^}]*)\}', skins).group(1))
+        self.assertTrue(names)
+        for n in names:   # each is in the APK, its folder is its name's, and it has every button's picture, pressed too, and the D-pad's and the sticks'
+            with zipfile.ZipFile(ROOT / f'android/app/src/main/assets/skins/{n}.zip') as z:
+                m = json.loads(z.read('skin.json'))
+                self.assertEqual(re.sub('[^a-z0-9]+', '-', m['name'].lower()), n)
+                self.assertLessEqual(slots | {b + '_pressed' for b in slots} | {'dpad', 'dpad_up', 'dpad_right', 'dpad_down', 'dpad_left', 'stick_base', 'stick_knob', 'stick_knob_pressed'}, set(m['images']))
+                self.assertLessEqual(set(m['images'].values()), set(z.namelist()))
+        self.assertIn('if (!Skins.builtIn(s.folder)) sheet.setNeutralButton("Delete"', (VIEW.parent / 'TouchSkins.java').read_text(encoding='utf-8'))
+
     def test_hide_like_the_settings_say(self):
         t = VIEW.read_text(encoding='utf-8')
         game = (VIEW.parent / 'GameActivity.java').read_text(encoding='utf-8')

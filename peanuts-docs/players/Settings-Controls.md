@@ -89,7 +89,7 @@ A converted layout keeps only the Peanuts format: controls the file does not hav
 A skin restyles the on-screen controls with pictures. Only the look changes: where each control is, its size and what it presses stay as the layout says. **Look > Skin** opens the Skins page, for all games, or on a game's page for that game, where **As for all games** goes back to the skin for all games. A preview at the top shows the skin in use.
 
 - **Default** draws the controls without a skin. Each installed skin shows its preview, its name, its author, how many pictures it has and its version. Tap one for **Use** or **Delete**. **Delete** asks first; where the skin was in use, the controls get the default look again, and a game gets the skin for all games.
-- **Import a skin (.zip)** reads a skin from your device and uses it at once. If a skin with the same name is installed, it asks before it replaces it ("Replace Clean Frosted?"). Peanuts Native ships no skins and downloads none.
+- **Import a skin (.zip)** reads a skin from your device and uses it at once. If a skin with the same name is installed, it asks before it replaces it ("Replace Clean Frosted?"). The app brings one skin, **Switch 2 Graphite** (dark buttons that light up orange while pressed), which cannot be deleted, and downloads none.
 - In a game, a skin that cannot be read draws the controls without it.
 
 **Making a skin.** A skin is a `.zip` with pictures (PNG, WebP or JPEG) and, if you like, a `skin.json`:

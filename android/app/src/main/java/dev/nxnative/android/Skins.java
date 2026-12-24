@@ -5,6 +5,8 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,6 +23,25 @@ final class Skins {
     static final int MAX_SIDE = 4096, DRAW_SIDE = 384;
     private static String cachedKey;
     private static Map<String, Bitmap> cached;
+
+    /** The skins the app brings: their folder (SkinZip.folder of the name in their skin.json), each assets/skins/<folder>.zip */
+    static final String[] BUILT_IN = {"switch-2-graphite"};
+
+    static boolean builtIn(String folder) { return java.util.Arrays.asList(BUILT_IN).contains(folder); }
+
+    /** The app's own skins put beside the imported ones where they are missing (the Skins page opens); one that fails is left out, with a line in the log */
+    static void addBuiltIn(Context c) {
+        File root = root(c);
+        for (String f : BUILT_IN) {
+            if (SkinZip.load(root, f) != null) continue;
+            try (InputStream in = c.getAssets().open("skins/" + f + ".zip")) {
+                SkinZip.commit(root, SkinZip.unpack(in, root, f));
+            } catch (IOException | IllegalArgumentException e) {
+                android.util.Log.w("nxnative", "on-screen controls: the app's skin " + f + " was not added: " + e);
+                SkinZip.discard(root);
+            }
+        }
+    }
 
     static File root(Context c) { return new File(c.getFilesDir(), "touch-skins"); }
 

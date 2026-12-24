@@ -29,7 +29,7 @@ import dev.peanuts.ui.PUi;
  * for that game (pref "skin@&lt;title ID&gt;", one of ControllerSettings.PER_GAME). A preview at the top shows the skin in use. Default draws the controls
  * without a skin; on a game's page As for all games removes its own. A skin's row shows its preview picture, name, author, image count and version; a tap
  * gives Use and Delete. Import a skin (.zip) reads one from the device's storage, checks it before anything is kept, asks before it replaces a skin of the
- * same name, and uses it at once. No skin is fetched from anywhere.
+ * same name, and uses it at once. The app brings one of its own (Skins.BUILT_IN), always in the list and without Delete. No skin is fetched from anywhere.
  */
 public final class TouchSkins extends Activity {
     private static final int IMPORT = 1;
@@ -77,6 +77,7 @@ public final class TouchSkins extends Activity {
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         content.addView(rows);
+        Skins.addBuiltIn(this);
         fill();
         PadFocus.watch(getWindow());
     }
@@ -118,11 +119,11 @@ public final class TouchSkins extends Activity {
     }
 
     private void sheet(SkinZip.Skin s) {
-        new dev.peanuts.ui.Sheet(this).setTitle(s.name).setMessage(PUi.joined(s.parts()))
-                .setPositiveButton("Use", (d, b) -> use(s.folder))
-                .setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + s.name + "?",
-                        "The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.", "Delete", () -> delete(s)))
-                .setNegativeButton("Cancel", null).show();
+        android.app.AlertDialog.Builder sheet = new dev.peanuts.ui.Sheet(this).setTitle(s.name).setMessage(PUi.joined(s.parts()))
+                .setPositiveButton("Use", (d, b) -> use(s.folder)).setNegativeButton("Cancel", null);
+        if (!Skins.builtIn(s.folder)) sheet.setNeutralButton("Delete", (d, b) -> Ui.confirmDanger(this, "Delete " + s.name + "?",
+                        "The skin goes from this device. Where it was in use, the controls get the default look again, and a game the skin for all games.", "Delete", () -> delete(s)));
+        sheet.show();
     }
 
     /** A skin's folder in use here ("" the default look; null on a game's page: as for all games) */

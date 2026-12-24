@@ -19,7 +19,7 @@ defaults:
     shell: bash
 
 env:
-  VERSION: 1.1.1
+  VERSION: 1.1.4
   NDK: 28.2.13676358
 
 jobs:
@@ -106,7 +106,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: v1.1.1
+      TAG: v1.1.4
     steps:
       - uses: actions/download-artifact@v4
         with:

@@ -1,4 +1,4 @@
-# This fork's APK: Peanuts N, the Peanuts Native app with Toggle buttons and opacity down to 0 %, under its own application ID, so it installs beside the official app. The APK is signed with a key made
+# This fork's APK: Peanuts Native Enhanced, the Peanuts Native app with Toggle buttons and opacity down to 0 %, under its own application ID, so it installs beside the official app. The APK is signed with a key made
 # for the run and thrown away; the published one is signed again with the fork's own key, which never comes here.
 name: toggle-apk
 
@@ -19,7 +19,7 @@ defaults:
     shell: bash
 
 env:
-  VERSION: 1.1.0
+  VERSION: 1.1.1
   NDK: 28.2.13676358
 
 jobs:
@@ -83,7 +83,7 @@ jobs:
           cd android/app
           # Maven Central answers 429 to a busy runner: fetching the libraries is tried again, and what came stays in Gradle's cache. A real build error is not
           for n in 1 2 3 4 5 6; do
-            if sh ./gradlew apk -Dorg.gradle.jvmargs=-Xmx5g -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutstoggle "-PnxLabel=Peanuts N" "-PnxVersion=$VERSION" "-PnxPackStage=$RUNNER_TEMP/work/stage" 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then break; fi
+            if sh ./gradlew apk -Dorg.gradle.jvmargs=-Xmx5g -PnxApp=peanuts -PnxRelease=true -PnxAppId=peanutstoggle "-PnxLabel=Peanuts Native Enhanced" "-PnxVersion=$VERSION" "-PnxPackStage=$RUNNER_TEMP/work/stage" 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then break; fi
             if [ "$n" = 6 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/gradle.log"; then exit 1; fi
             echo "Maven Central is busy: attempt $n, waiting"; sleep $((n * 60))
           done
@@ -106,7 +106,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      TAG: v1.1.0
+      TAG: v1.1.1
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -114,10 +114,10 @@ jobs:
           path: apk
       - name: Draft release
         run: |
-          mv apk/*.apk unsigned-for-release.apk
+          mv apk/*.apk DO-NOT-INSTALL-unsigned.apk
           state=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || echo none)
           case "$state" in
-            none) gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" --title "Peanuts N $VERSION" --notes "Not signed yet" unsigned-for-release.apk ;;
-            true) gh release upload "$TAG" unsigned-for-release.apk --clobber; gh release edit "$TAG" --target "$GITHUB_SHA" ;;
+            none) gh release create "$TAG" --draft --prerelease --target "$GITHUB_SHA" --title "Peanuts Native Enhanced $VERSION" --notes "Not signed yet" DO-NOT-INSTALL-unsigned.apk ;;
+            true) gh release upload "$TAG" DO-NOT-INSTALL-unsigned.apk --clobber; gh release edit "$TAG" --target "$GITHUB_SHA" ;;
             *) echo "$TAG is published: left as it is" ;;
           esac
